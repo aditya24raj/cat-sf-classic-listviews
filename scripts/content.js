@@ -2,8 +2,25 @@ const DATA_LIST_ID = 'custom-labels-datalist';
 const SEARCH_ID = 'custom-labels-search';
 
 let customlabels;
+let initializationPromise = null;
 
-async function main() {
+function main() {
+    if (initializationPromise) {
+        return initializationPromise;
+    }
+
+    initializationPromise = initialize()
+        .catch((error) => {
+            console.error('Failed to initialize custom-label search:', error);
+        })
+        .finally(() => {
+            initializationPromise = null;
+        });
+
+    return initializationPromise;
+}
+
+async function initialize() {
     const search_container = document.querySelector("#setupComponent > div.slds-page-header.branding-setup.onesetupSetupHeader > div > div.bRight");
     if (search_container == null) {
         return;
@@ -24,6 +41,11 @@ async function main() {
         }
 
         customlabels = response.data;
+    }
+
+    // The DOM may have changed while the request was pending.
+    if (document.getElementById(SEARCH_ID) != null) {
+        return;
     }
 
     const datalist = document.createElement('datalist');
@@ -81,4 +103,3 @@ const observer = new MutationObserver(debounce(
 ));
 
 observer.observe(document.querySelector("body"), { childList: true, subtree: true });
-

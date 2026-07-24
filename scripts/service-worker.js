@@ -2,25 +2,33 @@
 function handleMessages(message, sender, sendResponse) {
     if (message.type !== 'query') return;
 
-    chrome.cookies.get({ url: sender.url, name: "sid" }).then(async (cookie) => {
-        const response = await fetch(
-            `https://${cookie.domain}/services/data/v67.0/tooling/query/?q=SELECT+Id,Name+FROM+CustomLabel`,
-            {
-                headers: {
-                    Authorization: `Bearer ${cookie.value}`,
-                },
+    chrome.cookies.get({ url: sender.url, name: "sid" })
+        .then(async (cookie) => {
+            try {
+                const response = await fetch(
+                    `https://${cookie.domain}/services/data/v67.0/tooling/query/?q=SELECT+Id,Name+FROM+CustomLabel`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${cookie.value}`,
+                        },
+                    }
+                );
+
+                if (!response.ok) {
+                    const error = await response.text();
+                    sendResponse({ 'error': error });
+                    return;
+                }
+
+                const data = await response.json();
+                sendResponse({ 'data': data });
+            } catch (error) {
+                sendResponse({ 'error': error });
             }
-        );
-
-        if (!response.ok) {
-            const error = await response.text();
-            sendResponse(error);
-            return;
-        }
-
-        const data = await response.json();
-        sendResponse(data);
-    })
+        })
+        .catch((error) => {
+            sendResponse({ 'error': error });
+        })
 
     // Since `fetch` is asynchronous, must return an explicit `true`
     return true;

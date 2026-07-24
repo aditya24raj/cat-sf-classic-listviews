@@ -4,16 +4,27 @@ const SEARCH_ID = 'custom-labels-search';
 let customlabels;
 
 async function main() {
+    const search_container = document.querySelector("#setupComponent > div.slds-page-header.branding-setup.onesetupSetupHeader > div > div.bRight");
+    if (search_container == null) {
+        return;
+    }
+
     if (document.getElementById(SEARCH_ID) != null) {
         return;
     }
 
     // fetch all custom labels
     if (!customlabels) {
-        customlabels = await chrome.runtime.sendMessage({ 'type': 'query' });
-    }
+        const response = await chrome.runtime.sendMessage({ 'type': 'query' });
 
-    console.log(customlabels);
+        if (response.error) {
+            console.log(`failed to fetch custom labels : ${response.error}`);
+            customlabels = null;
+            return;
+        }
+
+        customlabels = response.data;
+    }
 
     const datalist = document.createElement('datalist');
     datalist.id = DATA_LIST_ID;
@@ -44,13 +55,9 @@ async function main() {
                 window.open(`/lightning/setup/ExternalStrings/page?address=/${customlabelId}`);
             }
         } catch (error) {
+            alert(`failed to find '${customlabel}'`);
         }
     });
-
-    const search_container = document.querySelector("#setupComponent > div.slds-page-header.branding-setup.onesetupSetupHeader > div > div.bRight");
-    if (search_container == null) {
-        return;
-    }
 
     search_container.appendChild(search);
     search_container.appendChild(datalist);
@@ -66,6 +73,7 @@ const debounce = (callback, wait) => {
     };
 }
 
+main();
 
 const observer = new MutationObserver(debounce(
     main,

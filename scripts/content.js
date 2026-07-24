@@ -1,13 +1,51 @@
-function main() {
+const DATA_LIST_ID = 'custom-labels-datalist';
+const SEARCH_ID = 'custom-labels-search';
+
+let customlabels;
+
+async function main() {
+    if (document.getElementById(SEARCH_ID) != null) {
+        return;
+    }
+
+    // fetch all custom labels
+    if (!customlabels) {
+        customlabels = await chrome.runtime.sendMessage({ 'type': 'query' });
+    }
+
+    console.log(customlabels);
+
+    const datalist = document.createElement('datalist');
+    datalist.id = DATA_LIST_ID;
+
+    customlabels.records.forEach(element => {
+        const option = document.createElement('option');
+        option.value = element.Name;
+        datalist.appendChild(option);
+    });
+
+
     // Add a search box on page
     const search = document.createElement("input");
     search.placeholder = "search custom labels";
     search.style.width = "300px";
-    search.id = "search-custom-labels"
+    search.id = SEARCH_ID;
+    search.setAttribute('list', DATA_LIST_ID);
 
-    if (document.getElementById(search.id) != null) {
-        return;
-    }
+    search.addEventListener('change', (event) => {
+        const customlabel = event.target.value;
+        if (!customlabel) {
+            return;
+        }
+
+        try {
+            const customlabelId = customlabels.records.filter((i) => i.Name === customlabel)[0].Id;
+            if (customlabelId) {
+                window.open(`/lightning/setup/ExternalStrings/page?address=/${customlabelId}`);
+            }
+        } catch (error) {
+        }
+    });
 
     const search_container = document.querySelector("#setupComponent > div.slds-page-header.branding-setup.onesetupSetupHeader > div > div.bRight");
     if (search_container == null) {
@@ -15,6 +53,7 @@ function main() {
     }
 
     search_container.appendChild(search);
+    search_container.appendChild(datalist);
 }
 
 const debounce = (callback, wait) => {
@@ -30,7 +69,7 @@ const debounce = (callback, wait) => {
 
 const observer = new MutationObserver(debounce(
     main,
-    250
+    500
 ));
 
 observer.observe(document.querySelector("body"), { childList: true, subtree: true });

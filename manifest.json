@@ -23,6 +23,18 @@
       "all_frames": true
     }
   ],
+  "host_permissions": [
+    "https://*.salesforce.com/",
+    "https://*.salesforce-setup.com/*",
+    "https://example.com/"
+  ],
+  "permissions": [
+    "cookies",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "scripts/service-worker.js"
+  },
   "icons": {
     "16": "images/icon-16.png",
     "32": "images/icon-32.png",

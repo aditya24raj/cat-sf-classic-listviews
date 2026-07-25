@@ -25,12 +25,10 @@
   ],
   "host_permissions": [
     "https://*.salesforce.com/",
-    "https://*.salesforce-setup.com/*",
-    "https://example.com/"
+    "https://*.salesforce-setup.com/*"
   ],
   "permissions": [
-    "cookies",
-    "nativeMessaging"
+    "cookies"
   ],
   "background": {
     "service_worker": "scripts/service-worker.js"

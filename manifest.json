@@ -15,6 +15,7 @@
   "content_scripts": [
     {
       "js": [
+        "scripts/page-config.js",
         "scripts/content.js"
       ],
       "matches": [

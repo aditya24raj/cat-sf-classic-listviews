@@ -1,36 +1,100 @@
-// Event listener
+importScripts('page-config.js');
+
+function getErrorMessage(error) {
+    return error instanceof Error ? error.message : String(error);
+}
+
+function getApiPath(api) {
+    switch (api.type) {
+        case 'tooling-query':
+            return `/services/data/${globalThis.SALESFORCE_API_VERSION}/tooling/query/?q=${encodeURIComponent(api.soql)}`;
+        case 'standard-query':
+            return `/services/data/${globalThis.SALESFORCE_API_VERSION}/query/?q=${encodeURIComponent(api.soql)}`;
+        case 'rest':
+            return api.path;
+        default:
+            throw new Error(`Unsupported API type '${api.type}'`);
+    }
+}
+
+async function fetchJson(url, requestOptions) {
+    const response = await fetch(url, requestOptions);
+
+    if (!response.ok) {
+        const responseText = await response.text();
+        throw new Error(responseText || `Salesforce API returned ${response.status}`);
+    }
+
+    return response.json();
+}
+
+async function fetchAllRecords(origin, initialPath, requestOptions) {
+    const records = [];
+    let nextPath = initialPath;
+
+    while (nextPath) {
+        const data = await fetchJson(new URL(nextPath, origin), requestOptions);
+
+        if (Array.isArray(data)) {
+            records.push(...data);
+            nextPath = null;
+            continue;
+        }
+
+        if (!Array.isArray(data.records)) {
+            throw new Error('Salesforce API response does not contain records');
+        }
+
+        records.push(...data.records);
+        nextPath = data.nextRecordsUrl ?? null;
+    }
+
+    return records;
+}
+
+async function loadOptions(configId, senderUrl) {
+    const config = globalThis.PAGE_CONFIGS[configId];
+    if (!config) {
+        throw new Error(`Unknown page configuration '${configId}'`);
+    }
+
+    const cookie = await chrome.cookies.get({
+        url: senderUrl,
+        name: 'sid',
+    });
+
+    if (!cookie) {
+        throw new Error('Salesforce session cookie was not found');
+    }
+
+    const cookieDomain = cookie.domain.replace(/^\./, '');
+    const origin = `https://${cookieDomain}`;
+    const requestOptions = {
+        method: config.api.method ?? 'GET',
+        headers: {
+            Authorization: `Bearer ${cookie.value}`,
+            ...config.api.headers,
+        },
+    };
+
+    const records = await fetchAllRecords(
+        origin,
+        getApiPath(config.api),
+        requestOptions
+    );
+
+    return { records };
+}
+
 function handleMessages(message, sender, sendResponse) {
-    if (message.type !== 'query') return;
+    if (message.type !== 'load-options') {
+        return false;
+    }
 
-    chrome.cookies.get({ url: sender.url, name: "sid" })
-        .then(async (cookie) => {
-            try {
-                const response = await fetch(
-                    `https://${cookie.domain}/services/data/v67.0/tooling/query/?q=SELECT+Id,Name+FROM+CustomLabel`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${cookie.value}`,
-                        },
-                    }
-                );
+    loadOptions(message.configId, sender.url)
+        .then((data) => sendResponse({ data }))
+        .catch((error) => sendResponse({ error: getErrorMessage(error) }));
 
-                if (!response.ok) {
-                    const error = await response.text();
-                    sendResponse({ 'error': error });
-                    return;
-                }
-
-                const data = await response.json();
-                sendResponse({ 'data': data });
-            } catch (error) {
-                sendResponse({ 'error': error });
-            }
-        })
-        .catch((error) => {
-            sendResponse({ 'error': error });
-        })
-
-    // Since `fetch` is asynchronous, must return an explicit `true`
     return true;
 }
 

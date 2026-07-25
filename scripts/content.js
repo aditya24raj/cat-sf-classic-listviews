@@ -1,8 +1,18 @@
 const DATA_LIST_ID = 'custom-labels-datalist';
 const SEARCH_ID = 'custom-labels-search';
+const CUSTOM_LABELS_PATH = '/lightning/setup/ExternalStrings/home';
 
 let customlabels;
 let initializationPromise = null;
+
+function isCustomLabelsPage() {
+    return window.location.pathname === CUSTOM_LABELS_PATH;
+}
+
+function removeSearch() {
+    document.getElementById(SEARCH_ID)?.remove();
+    document.getElementById(DATA_LIST_ID)?.remove();
+}
 
 function main() {
     if (initializationPromise) {
@@ -21,6 +31,11 @@ function main() {
 }
 
 async function initialize() {
+    if (!isCustomLabelsPage()) {
+        removeSearch();
+        return;
+    }
+
     const search_container = document.querySelector("#setupComponent > div.slds-page-header.branding-setup.onesetupSetupHeader > div > div.bRight");
     if (search_container == null) {
         return;
@@ -43,7 +58,12 @@ async function initialize() {
         customlabels = response.data;
     }
 
-    // The DOM may have changed while the request was pending.
+    // The route or DOM may have changed while the request was pending.
+    if (!isCustomLabelsPage()) {
+        removeSearch();
+        return;
+    }
+
     if (document.getElementById(SEARCH_ID) != null) {
         return;
     }

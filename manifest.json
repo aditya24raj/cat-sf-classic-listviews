@@ -18,7 +18,7 @@
         "scripts/content.js"
       ],
       "matches": [
-        "https://*.salesforce-setup.com/lightning/setup/ExternalStrings/home"
+        "https://*.salesforce-setup.com/lightning/setup/*"
       ],
       "all_frames": true
     }

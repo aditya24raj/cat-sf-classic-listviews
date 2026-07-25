@@ -4,6 +4,7 @@ const SEARCH_ID = 'classic-listview-search';
 
 const recordsByConfig = new Map();
 const pendingLoadsByConfig = new Map();
+const failedLoadsByConfig = new Set();
 
 let activePath;
 let routeVersion = 0;
@@ -24,6 +25,10 @@ function loadOptions(configId) {
         return Promise.resolve(recordsByConfig.get(configId));
     }
 
+    if (failedLoadsByConfig.has(configId)) {
+        return Promise.resolve(null);
+    }
+
     if (pendingLoadsByConfig.has(configId)) {
         return pendingLoadsByConfig.get(configId);
     }
@@ -42,7 +47,11 @@ function loadOptions(configId) {
         }
 
         recordsByConfig.set(configId, records);
+        failedLoadsByConfig.delete(configId);
         return records;
+    }).catch((error) => {
+        failedLoadsByConfig.add(configId);
+        throw error;
     }).finally(() => {
         pendingLoadsByConfig.delete(configId);
     });
@@ -183,6 +192,9 @@ async function initialize() {
     }
 
     const records = await loadOptions(configId);
+    if (!records) {
+        return;
+    }
 
     if (
         currentRouteVersion !== routeVersion

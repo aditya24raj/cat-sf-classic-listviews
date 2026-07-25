@@ -4,6 +4,25 @@ function getErrorMessage(error) {
     return error instanceof Error ? error.message : String(error);
 }
 
+function getSalesforceApiOrigin(senderUrl) {
+    const url = new URL(senderUrl);
+    const setupDomainSuffix = '.salesforce-setup.com';
+
+    if (
+        url.protocol !== 'https:'
+        || !url.hostname.endsWith(setupDomainSuffix)
+    ) {
+        throw new Error('The request did not come from a Salesforce Setup page');
+    }
+
+    const hostname = url.hostname.replace(
+        /\.salesforce-setup\.com$/,
+        '.salesforce.com'
+    );
+
+    return `https://${hostname}`;
+}
+
 function getApiPath(api) {
     switch (api.type) {
         case 'tooling-query':
@@ -67,8 +86,7 @@ async function loadOptions(configId, senderUrl) {
         throw new Error('Salesforce session cookie was not found');
     }
 
-    const cookieDomain = cookie.domain.replace(/^\./, '');
-    const origin = `https://${cookieDomain}`;
+    const origin = getSalesforceApiOrigin(senderUrl);
     const requestOptions = {
         method: config.api.method ?? 'GET',
         headers: {

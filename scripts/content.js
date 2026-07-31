@@ -13,7 +13,7 @@ let initializationRequested = false;
 
 function findPageConfig(pathname) {
     return Object.entries(globalThis.PAGE_CONFIGS)
-        .find(([, config]) => config.path === pathname);
+        .find(([, config]) => config.path.includes(pathname));
 }
 
 function removeSearch() {
@@ -36,6 +36,7 @@ function loadOptions(configId) {
     const loadPromise = chrome.runtime.sendMessage({
         type: 'load-options',
         configId,
+        pageUrl: window.location.href,
     }).then((response) => {
         if (response?.error) {
             throw new Error(response.error);
@@ -198,7 +199,7 @@ async function initialize() {
 
     if (
         currentRouteVersion !== routeVersion
-        || window.location.pathname !== config.path
+        || !config.path.includes(window.location.pathname)
     ) {
         return;
     }

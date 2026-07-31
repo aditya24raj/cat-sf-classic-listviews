@@ -2,7 +2,7 @@ globalThis.SALESFORCE_API_VERSION = 'v67.0';
 
 globalThis.PAGE_CONFIGS = Object.freeze({
     customLabels: {
-        path: '/lightning/setup/ExternalStrings/home',
+        path: ['/lightning/setup/ExternalStrings/home', '/lightning/setup/ExternalStrings/page'],
         ui: {
             label: 'Search custom labels',
             placeholder: 'Search custom labels',
@@ -26,7 +26,7 @@ globalThis.PAGE_CONFIGS = Object.freeze({
         },
     },
     customSettings: {
-        path: '/lightning/setup/CustomSettings/home',
+        path: ['/lightning/setup/CustomSettings/home', '/lightning/setup/CustomSettings/page'],
         ui: {
             label: 'Search custom settings',
             placeholder: 'Search custom settings',
@@ -50,7 +50,7 @@ globalThis.PAGE_CONFIGS = Object.freeze({
         },
     },
     permissionSets: {
-        path: '/lightning/setup/PermSets/home',
+        path: ['/lightning/setup/PermSets/home', '/lightning/setup/PermSets/page'],
         ui: {
             label: 'Search permission sets',
             placeholder: 'Search permission sets',
@@ -74,7 +74,7 @@ globalThis.PAGE_CONFIGS = Object.freeze({
         },
     },
     staticResources: {
-        path: '/lightning/setup/StaticResources/home',
+        path: ['/lightning/setup/StaticResources/home', '/lightning/setup/StaticResources/page'],
         ui: {
             label: 'Search static resources',
             placeholder: 'Search static resources',

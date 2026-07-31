@@ -9,7 +9,7 @@ sent to the service worker.
 
 Each entry defines:
 
-- `path`: Exact Salesforce Setup pathname on which the search is displayed.
+- `path`: Array of exact Salesforce Setup pathnames on which the search is displayed.
 - `ui`: Search label, placeholder, width, and the container that receives it.
 - `api`: `tooling-query`, `standard-query`, or `rest`, plus its SOQL or REST path.
 - `option`: Record fields used as the option value and display label.

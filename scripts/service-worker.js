@@ -4,6 +4,16 @@ function getErrorMessage(error) {
     return error instanceof Error ? error.message : String(error);
 }
 
+function getSenderUrl(message, sender) {
+    const senderUrl = message.pageUrl || sender.url || sender.tab?.url;
+
+    if (!senderUrl) {
+        throw new Error('Unable to determine the Salesforce Setup page URL');
+    }
+
+    return senderUrl;
+}
+
 function getSalesforceApiOrigin(senderUrl) {
     const url = new URL(senderUrl);
     const setupDomainSuffix = '.salesforce-setup.com';
@@ -109,7 +119,15 @@ function handleMessages(message, sender, sendResponse) {
         return false;
     }
 
-    loadOptions(message.configId, sender.url)
+    let senderUrl;
+    try {
+        senderUrl = getSenderUrl(message, sender);
+    } catch (error) {
+        sendResponse({ error: getErrorMessage(error) });
+        return false;
+    }
+
+    loadOptions(message.configId, senderUrl)
         .then((data) => sendResponse({ data }))
         .catch((error) => sendResponse({ error: getErrorMessage(error) }));
 

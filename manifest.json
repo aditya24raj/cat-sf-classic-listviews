@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Cat SF Classic-ListViews",
   "description": "Adds search box for various classic listviews",
-  "version": "0.0.0.1",
+  "version": "0.0.0.2",
   "action": {
     "default_popup": "cat-sf-classic-listviews.html",
     "default_icon": {

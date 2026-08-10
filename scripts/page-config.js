@@ -96,5 +96,29 @@ globalThis.PAGE_CONFIGS = Object.freeze({
             },
             target: '_blank',
         },
+    },
+    Queues: {
+        path: ['/lightning/setup/Queues/home', '/lightning/setup/Queues/page'],
+        ui: {
+            label: 'Search queues',
+            placeholder: 'Search queues',
+            width: '300px',
+            containerSelector: '#setupComponent > div.slds-page-header.branding-setup.onesetupSetupHeader > div > div.bRight',
+        },
+        api: {
+            type: 'tooling-query',
+            soql: 'SELECT Id, Name, DeveloperName FROM Group WHERE Type = \'queue\'',
+        },
+        option: {
+            valueField: 'DeveloperName',
+            labelField: 'Name',
+        },
+        redirect: {
+            pathname: '/lightning/setup/Queues/page',
+            params: {
+                address: '/p/own/Queue/d?id={Id}'
+            },
+            target: '_blank',
+        },
     }
 });
